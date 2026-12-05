@@ -1,63 +1,136 @@
 # Software Factory
 
-Software development can be understood as two connected feedback loops. In the inner loop, implementation produces candidate changes and verification either returns them for rework or approves them for release. In the outer loop, assurance evaluates each release, and its findings inform revisions that begin the next implementation cycle.
+Software development can be understood as two connected feedback loops. In the inner loop, implementation produces candidate changes and verification either returns them for rework or approves them for release. In the outer loop, assurance evaluates each release in use, drawing on operational evidence and customer interaction, and its findings inform revisions that begin the next implementation cycle.
 
-Today, the inner loop commonly operates in factory mode, while the outer assurance loop less often does. We therefore start by focusing on factory design for the inner loop.
+Automating this cycle in the form of a software factory has been a long-standing ambition, but one only unevenly realized in practice. In highly specialized cases, such as model-driven or formal-specification-driven development, parts of implementation have been automated. Across the broader range of software development, however, verification has proved most amenable to standardization and mechanization. The verification system integrates candidate changes, evaluates them, and either returns them for rework or advances them to release through activities such as builds, tests, static checks, and release processes. Automation has therefore concentrated in verification, making it the software factory's traditional center of gravity.
 
-Although the inner loop includes both implementation and verification, the factory model is most visible in verification. Implementation produces varied, open-ended changes; verification subjects those changes to repeatable checks and decisions, controls their movement toward release, and routes failures back for rework with feedback. The verification system therefore provides the organizing structure of the factory, even when implementation itself is less standardized.
+<img src="img/sw-dev-cycle.png" alt="The software development cycle, comprising an inner implementation and verification loop and an outer assurance loop" width="650">
 
-## Gate-Based Verification
+*Figure 1: The inner implementation and verification loop and the outer assurance loop of the software development cycle.*
 
-In a simple case, a product is developed through code changes pushed to a shared repository. Individual changes are merged into the main branch, and selected sets of merged changes are subsequently released as new versions of the product. Merge and release therefore form the two key steps in this simple factory.
+This classical software factory, built by standardizing and mechanizing the verification system, is now being disrupted by agentic AI. Agentic systems can automate activities without necessarily requiring them first to be reduced to fixed, mechanically executable procedures. Automation can therefore extend into the more open-ended work of revision, implementation, and assurance. This possibility has generated considerable debate and confusion about where agents should be introduced and how they should reshape the software factory.
 
-Each step is controlled by a gate. The merge gate evaluates an individual change before it is integrated into the main branch. The release gate evaluates a selected set of merged changes before it becomes a product release. A **candidate** is whatever a gate evaluates: an individual change at a merge gate, or an assembled set of changes, components, or subsystems at a release gate. If a candidate satisfies the criteria of a gate, it proceeds. If it does not, it returns for rework together with feedback from the failed checks.
+In practice, agentic AI is creating potential new centers of factory-ization that challenge verification's traditional primacy. Implementation emerged first, progressing from AI-assisted code completion to fully fledged coding agents. Similar efforts are now taking shape in revision (specification, design, and architecture) and assurance (operational monitoring, incident analysis, and customer-feedback synthesis). Establishing a new center in any one of these activities increases the volume and pace of work flowing into the rest of the cycle, placing pressure on steps that have not developed at the same rate. Further, disrupting every step in the cycle simultaneously is rarely practical, especially while the cycle continues to deliver software to customers. Organizations must therefore decide where to establish new centers, how to sequence their development, and how the rest of the cycle should adapt. This creates a complex decision calculus.
 
-<img src="img/simple-sw-factory.png" alt="A simple software factory with merge and release gates operating over different information contexts" width="650">
+This article examines the case for preserving the primacy of verification during the transition to an agentic software factory. In its favor is the traditional momentum of mature, verification-centric factories: organization, controls, responsibilities, capabilities, and investments have already accumulated around verification, providing an established center from which agentic automation can spread outward. Against it, an existing center of gravity is not necessarily the best center of activity. Verification can be far removed from the customer-centered work of assurance, where the value and performance of software are observed in use, and preserving its primacy may constrain opportunities elsewhere in the cycle. We therefore examine the advantages and disadvantages of keeping verification at the center of the agentic software factory.
 
-*Figure 1: A simple software factory with merge and release gates, feedback paths, and the information context available to each gate.*
+## The Verification-Centric Software Factory
 
-The figure also previews the different information contexts available to the two gates, a distinction examined below.
+### Capacity for Change
 
-## Inside a Gate
+Software changes, embodied in code and related artifacts, move through the development cycle toward release. Every cycle is designed, explicitly or implicitly, around a finite capacity to absorb these changes while keeping decisions reliable and feedback actionable. This capacity applies both to the size and complexity of an individual change and to the changes accumulated across the cycle.
 
-A gate is a decision point that determines whether a candidate may proceed or must return for rework. Its operation can be understood through five concerns: its scope, the checks it performs, the information context available to it, the criteria used to evaluate risk, and ownership of the decision. Each concern affects the confidence, cost, and speed of reaching that decision.
+Business plays a central role in setting the capacity the cycle is expected to support. Product strategy, delivery commitments, release cadence, investment, regulation, and risk appetite determine the required rate and scale of change and the cost the organization is prepared to bear. Change and project management translate these expectations into work decomposition, sequencing, ownership, and coordination, while engineering embeds them in architecture, team structures, tooling, and responsibilities.
 
-### Scope
+Together, these choices size the cycle as a whole. Revision must frame coherent work, implementation must produce and rework it, verification must evaluate it, and assurance must relate observed outcomes back to their causes. The cycle's capacity is ultimately constrained by the stage least able to accommodate the demand placed on it; when that capacity is exceeded, feedback becomes slower, less reliable, or harder to act on.
 
-A gate's scope defines what it is empowered and accountable to decide. It identifies the candidate and the properties that must be established before that candidate may proceed. Scope bounds the gate's decision authority, but not the information it may consider or the checks it may perform. A gate may use wider system context to strengthen a decision within its scope and may perform checks that also support other gates.
+### From Change to Release
 
-### Checks
+Consider software developed through code changes in a single shared repository. Before a proposed change enters the main branch, it is checked for blocking issues and either returned for rework with feedback or allowed to proceed. Selected sets of merged changes are checked again before release and are likewise either returned for rework or released.
 
-Each gate combines manual and mechanical checks. Manual checks apply human judgement to intent, ambiguity, and qualities that are difficult to encode, but they can be slow, costly, and variable. At the merge gate, this usually takes the form of code review focused on functionality and maintainability. At the release gate, it includes reviewing the proposed release against customer or stakeholder expectations.
+Each of these check-and-decide points can be seen as a **gate**. The **merge gate** evaluates an individual change, while the **release gate** evaluates an assembled set of changes. The item evaluated by a gate is its **candidate**: a proposed change at the merge gate and an assembled release at the release gate.
 
-Mechanical checks are consistent, repeatable, and scalable, but are limited to criteria that can be encoded or exercised. They include non-executing checks such as formatting, static analysis, type checking, dependency scanning, policy enforcement, and build validation, as well as automated tests. The balance between manual and mechanical checks therefore trades the reach of human judgement against the speed and consistency of automation.
+This basic merge-and-release structure is commonly mechanized through CI/CD, supported by the shared practices and capabilities associated with DevOps and platform engineering.
 
-Merge testing focuses on the individual change and its immediate effects through unit, component, and targeted integration tests. Release testing evaluates the assembled candidate through broader integration, system, acceptance, performance, security, and deployment tests. More extensive checks can increase confidence, but also increase execution cost and delay feedback. Merge gates therefore tend to favor fast, focused checks, while release gates can justify broader and more time-consuming verification.
+<img src="img/simple-sw-factory.png" alt="Merge and release gates operating over different information contexts" width="650">
 
-### Information Context
+*Figure 2: Merge and release gates, feedback paths, and the information context available to each gate.*
 
-A gate operates within a larger system context but reasons over the information assembled for its decision. The breadth of that information should be determined by what is needed to assess the gate's scope and associated risk. At the merge gate, it often centers on the change, the code it directly affects, and its immediate requirements and test results, but may include product-wide context where relevant. Release gates generally require broader context because their decision scope is broader, encompassing interactions between components, product requirements, stakeholder expectations, operational constraints, and overall risk. The tradeoff is between contextual breadth and the time and effort required to assemble and reason over it, not a boundary on what information is relevant.
+### The Gate as a Fundamental Decision Unit
 
-### Decision Criteria and Risk
+A gate is the decision point that evaluates a development change and determines whether it may proceed. A development change enters as the gate's candidate, and the gate returns a pass-or-fail verdict with the findings that justify it. A passing change moves toward the next gate with its supporting evidence; a failing change returns to its owners with findings that explain what must be addressed.
 
-Checks produce evidence, but do not alone determine whether a candidate should proceed. A gate applies decision criteria to that evidence, taking into account the likelihood and consequences of failure, uncertainty in the available evidence, and the level of risk the organization is prepared to accept. A low-risk candidate may proceed with limited evidence, while a higher-risk candidate may require broader checks, stronger evidence, or additional review. The criteria also determine which failures are always blocking and when, if ever, residual risk may be accepted.
+Reaching that verdict is a four-step sequence:
 
-### Ownership
+1. **Check.** Manual and mechanical checks examine the candidate and produce evidence. Manual checks apply judgement to intent, functionality, maintainability, and qualities that are difficult to encode. Mechanical checks provide consistent, repeatable evidence through builds, static analysis, policy rules, and automated tests.
 
-Ownership generally follows the scope of the decision. Development teams typically own merge gates, while broader release gates may be owned by cross-functional groups that include integration and acceptance testers, release managers, and product or business representatives. Broader and more specialized ownership can add expertise, independence, and stakeholder representation, but it also introduces coordination, handoffs, and queues that can slow the decision.
+2. **Classify.** The evidence becomes a set of issues, each placed in the matrix below. One dimension asks whether the issue lies in the development change or in the verification system used to judge it; the other asks whether it is blocking.
 
-## Scaling Verification with Gate Networks
+3. **Decide.** The gate applies its decision criteria and risk tolerance to the matrix. Any blocking issue fails the candidate; otherwise it passes.
 
-More complex products are often systems of interacting components. The verification challenge is to establish both that each component is sound and that the components work together as a system. Whether those components share a repository or are split across several is incidental.
+4. **Route.** Development findings return to the implementation owners for rework. Verification findings reveal that the gate itself is weak, and feed the improvement loop described below.
 
-Factories address this challenge by layering gates. Lower-level gates have scopes centered on changes and components. Higher-level release gates have progressively broader scopes covering combinations from subsystems to the complete system. The final product release is produced only after verification succeeds at each required level.
+| Issue location | Blocking | Non-blocking |
+|---|---|---|
+| **Development change** | An issue in the change must be resolved before it proceeds | An issue in the change is recorded but does not prevent it from proceeding |
+| **Verification system** | An issue in verification prevents a reliable decision or leaves the change insufficiently verified | An issue in verification is recorded, but sufficient verification remains possible |
 
-The **gate network** is the verification system within the software development cycle. It comprises the gates and the flows that connect them. It receives candidates from implementation, evaluates them at progressively broader scopes, and either returns them for rework with feedback or advances them toward release. Forward paths carry candidates and supporting evidence; return paths carry failed candidates and feedback to the teams responsible for rework.
+A verification finding points to a problem in how the gate judges changes rather than in any one change: a missing test, a check that misses defects or raises false failures, or unreliable test infrastructure. Resolving it requires changing the gate itself, through a **verification change** to a test or to the test infrastructure that tests depend on.
 
-The central design question in a gate network is how to distribute gating responsibilities to maximize delivery speed and confidence while minimizing cost. Placing a responsibility at a later gate can provide broader scope and context, but failures are then slower and more expensive to correct. Placing it earlier can shorten feedback cycles, but the gate must have the necessary authority, information, tooling, and expertise.
+A verification change cannot simply be applied, because it alters how every future candidate is judged. It therefore earns its place in the gate through its own four-step sequence:
 
-This allocation should evolve with the product, organization, and verification capabilities. **Left-shifting** is one example: a responsibility moves to an earlier gate once it can be performed there reliably and economically. This changes more than the timing of a check; the supporting scope, context, decision criteria, and ownership may also need to move.
+1. **Merge.** A test change, proposed from a test plan or prompted by a verification finding, passes through its own review and merge process before it is adopted.
+
+2. **Use.** Once merged, the test runs as a mechanical check and contributes evidence to the gate's decisions.
+
+3. **Learn.** Its behavior is observed as real candidates pass through. A test that misses defects, raises false failures, or proves unreliable produces a verification finding of its own.
+
+4. **Improve.** That finding prompts the next test change, which re-enters the sequence at merge.
+
+Test-infrastructure changes to data, tooling, environments, or pipelines follow the same path. Together these two sequences form the gate's two loops: the development loop improves the product, while the verification loop learns from it to improve the gate, without letting an unproven change silently redefine how candidates are judged.
+
+<img src="img/two-loop-gate.png" alt="A gate evaluating a development change through checks, an issue matrix, and a final decision, with a second loop for verification changes" width="650">
+
+*Figure 3: A development change is checked, classified, decided, and routed. Development findings return it for rework; verification findings drive a second loop that merges, uses, evaluates, and improves tests and test infrastructure.*
+
+The two loops describe how a gate operates. Its character is set by four design concerns that determine the confidence, cost, and speed of its decisions:
+
+1. **Scope.** What the gate is accountable for establishing before a candidate may proceed, and therefore which checks it runs.
+
+2. **Information context.** The information the gate may reason over when interpreting the evidence.
+
+3. **Decision criteria and risk tolerance.** The rules that turn evidence into findings and a verdict, and the residual risk the gate will accept.
+
+4. **Ownership.** Who maintains the gate and stands behind its decisions.
+
+A merge gate tends toward a narrow scope, fast checks, local context, and team ownership, while a release gate assumes a broader scope, heavier checks, wider context, and cross-functional ownership. The same concerns, weighted differently, also describe how gates relate once there is more than one.
+
+### Verification as a Gate Network
+
+One merge gate and one release gate can verify a simple product. As the product grows into interacting components, built across multiple repositories and teams, no single gate can establish that every component is sound and that their combinations work together. Verification instead spreads across many gates, evaluating candidates at the change, component, subsystem, and complete-product levels. These gates and the flows between them form a **gate network**.
+
+The flows are of two kinds. Forward paths carry passing candidates and their evidence toward release. Return paths carry findings back to whoever can resolve them. Both widen as candidates climb the network: a finding at a change may be settled by one developer, while a finding at the product level may require coordination across several teams, and verification findings branch off to the owners of the affected tests or infrastructure. Each return path must reach actors able to act on it.
+
+The network's central design question is where each verification responsibility should sit. Placing it at a later gate buys broader context and authority but makes failures slower and costlier to correct; placing it earlier shortens the feedback loop but only works once that gate has the scope, information, tooling, expertise, and ownership to carry it. **Left-shifting** is the ongoing adjustment of this balance: a responsibility moves earlier once it can be met there reliably and economically, and it must bring its context, criteria, authority, and ownership with it.
 
 <img src="img/complex-sw-factory.png" alt="A gate network with component, subsystem, and product release gates" width="650">
 
-*Figure 2: A gate network with merge gates, hierarchical release gates, and feedback paths.*
+*Figure 4: A gate network with merge gates, hierarchical release gates, and feedback paths.*
+
+CI/CD, DevOps, and platform engineering have made such networks practical at scale by automating the checks and flows, aligning ownership around fast feedback, and supplying reusable platform capabilities. The tooling, infrastructure, and working practices accumulated around them are a large part of why verification sits at the center of the software factory. That installed base is a strong starting point for agentic automation; what remains is to test how well it holds up under AI and where it must be redesigned.
+
+## Transitioning from a Classical to an Agentic Software Factory
+
+Machine learning and AI have long supported bounded activities across the cycle, such as effort estimation, defect prediction, test selection, and anomaly detection. Each improved a single task without asking the cycle to reorganize around it. Generative AI is different. It began with code completion in implementation, grew from completing fragments to writing substantial code, and, because tests, checks, pipelines, and deployment automation are also code, spread quickly into verification. Coding agents then extended it from assisting single tasks to carrying out sustained work across a whole stage.
+
+What makes this a transition rather than another local gain is that the same capability is now being applied everywhere at once, across revision, implementation, verification, and assurance. Any stage can automate with its own work at the center, speeding itself up while pushing more work into the stages around it. The pressing questions are therefore no longer about individual tasks but about the cycle: how a change in one stage consumes the capacity of the others, in what order those stages should be reworked, and which stage the factory should be built around.
+
+This article pursues the last question under one specific answer: that verification stays at the center. The following sections work through what that transition would look like and where it holds or breaks.
+
+### An Agentic Software Factory with Verification at the Center
+
+Two things make verification the natural place to start. The verification factory already exists: its gates, checks, ownership, and tooling are mature and operate at scale, so agentification has something concrete to build on rather than a blank slate. And generative AI needs exactly what verification provides. Models produce plausible output with no guarantee that it is correct, safe, or fit for purpose, so their work is only trustworthy when something checks it. Pairing generation with strong verification is therefore not optional, and the gate is where that pairing already happens.
+
+### The Agentic Gate as the Fundamental Unit
+
+The **agentic gate** is the unit this transition builds from: a gate whose two loops are run with the help of agents. Its scope, criteria, and ownership are unchanged; what changes is that the effort-heavy work in each loop, the work that used to depend on scarce human attention, can now be carried by agents.
+
+In the development loop, agents assist the checks that evaluate a candidate. `/review` brings judgement to the manual checks of intent, functionality, and maintainability, and `/run-test` exercises behavior directly where scripted testing is impractical, such as some forms of UI interaction. In the verification loop, agents assist the gate in improving itself. `/analyze` traces failures and surfaces tests that are weak, redundant, or unreliable, and `/write-test` turns those findings, and recurring issues raised in review, into the test changes that harden the gate. As before, every generated test change re-enters as a candidate and must pass the gate before it counts.
+
+<img src="img/agentic-gate.png" alt="An agentic gate assisting review, test execution, analysis, and test generation" width="650">
+
+*Figure 5: An agentic gate assists verification activities while treating generated test changes as candidates subject to verification.*
+
+The effect is to let both loops run continuously rather than in slow, human-paced bursts. In a classical gate, review, failure analysis, test maintenance, and re-verification pass through many hands, and the context linking one finding to the next is easily lost. Agents hold that context, connect a current finding to recurring ones, and keep the verification loop turning fast enough to match the volume of AI-assisted change arriving at the development loop, all without loosening the gate's controls.
+
+Connecting agentic gates through the same forward and return paths yields an agentic gate network, letting the factory be agentified one gate at a time while each gate keeps its bounded authority and accountable decisions.
+
+### The Agentic Gate Network
+
+Agentifying a single gate changes that gate; agentifying every gate changes the network. The transition then acts at two levels.
+
+At the **gate level**, the verification loop that was once rate-limited by human attention now runs continuously, and at every gate at once. Review, failure analysis, test maintenance, and re-verification no longer wait on scarce reviewers, so each gate can harden itself against the far larger volume of change arriving from AI-assisted development. This is a profound disruption of where human work sits: the labor that used to fill the gates is displaced, and people move from operating the checks to directing, auditing, and owning the gates that agents now run.
+
+At the **network level**, the arrangement of gates itself becomes changeable. In a classical network the distribution of responsibilities is slow and expensive to adjust, because moving a responsibility means moving its checks, context, criteria, and ownership between teams. When agents carry much of that work, the cost of placing, moving, and duplicating a responsibility drops sharply, and the network's configuration becomes something that can be revisited continuously rather than settled once. Left-shifting stops being an occasional, deliberate project and becomes an ongoing optimization: responsibilities migrate to wherever they are now cheapest and most reliable to meet, and the network keeps rebalancing as the product, the agents, and the flow of change evolve.
+
+Together these levels reframe the network. The gate level makes each gate stronger and faster; the network level makes the arrangement of gates fluid. A verification-centric agentic factory is therefore not a classical gate network with agents bolted on, but a network that can both strengthen its gates and reshape their configuration continuously.
