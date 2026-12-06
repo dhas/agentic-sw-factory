@@ -2,7 +2,7 @@
 
 <!--
 TODO (alignment pass):
-- [x] #2 Reconnect "Capacity for Change": the opening frames everything around cycle capacity, but the gate, network, and agentic sections never return to it — even though the agentic payoff (disrupting human attention, cheap responsibility-moves) is a capacity argument.
+- [x] #2 Reconnect "Verification as the Throughput Ceiling": the opening frames verification as a throughput limit, but the gate, network, and agentic sections never return to it — even though the agentic payoff (disrupting human attention, cheap responsibility-moves) is a throughput argument.
 - [ ] #3 Resolve the one-paragraph orphan "An Agentic Software Factory with Verification at the Center"; its two points already appear in the intro and the network bridge. Fold it in or expand it.
 - [ ] #4 Deliver on the "advantages and disadvantages" / "where it holds or breaks" promise, or soften the intro. The body currently builds only the pro-verification case.
 - [ ] #5 Fix the "issue" vs "finding" wobble in the gate section (evidence -> issues -> matrix "Issue location" -> findings). Settle on "finding" as the atomic term.
@@ -37,7 +37,7 @@ This set of merge and release gates, commonly realized through CI/CD and support
 
 *Figure 2: Merge and release gates, feedback paths, and the information context available to each gate.*
 
-### Capacity for Change
+### Verification as the Throughput Ceiling
 
 The classical verification-centric software factory is built to support a target throughput. That target reflects business needs: product strategy, delivery commitments, release cadence, investment, regulation, and risk appetite determine how much change must move toward release, how quickly, and at what cost.
 
@@ -45,7 +45,7 @@ Once embodied in the factory's gates, this throughput shapes the rest of the dev
 
 Traditionally, verification has not necessarily been the binding constraint. Its mechanized builds, tests, checks, and release processes typically operate at a higher throughput than the more human-dependent work of revision, implementation, and assurance. The factory therefore sets an upper limit on the cycle without usually determining its actual pace.
 
-### The Gate as a Fundamental Decision Unit
+### The Gate as the Fundamental Verification Unit
 
 A gate is where the inner loop of Figure 1 does its work, evaluating a development change and determining whether it may proceed. Seen up close, that single loop resolves into two: a **development loop** that carries the product forward as the gate evaluates it, and a **verification loop** that improves the gate's own checks from what those evaluations reveal. The rest of this section builds the gate up from these two loops, which recur at larger scale across the gate network and through the agentic transition that follows.
 
