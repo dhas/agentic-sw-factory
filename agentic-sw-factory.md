@@ -1,5 +1,14 @@
 # Software Factory
 
+<!--
+TODO (alignment pass):
+- [ ] #2 Reconnect "Capacity for Change": the opening frames everything around cycle capacity, but the gate, network, and agentic sections never return to it — even though the agentic payoff (disrupting human attention, cheap responsibility-moves) is a capacity argument.
+- [ ] #3 Resolve the one-paragraph orphan "An Agentic Software Factory with Verification at the Center"; its two points already appear in the intro and the network bridge. Fold it in or expand it.
+- [ ] #4 Deliver on the "advantages and disadvantages" / "where it holds or breaks" promise, or soften the intro. The body currently builds only the pro-verification case.
+- [ ] #5 Fix the "issue" vs "finding" wobble in the gate section (evidence -> issues -> matrix "Issue location" -> findings). Settle on "finding" as the atomic term.
+- [ ] #6 Minor: generic H1 ("Software Factory"); add a figure to the Agentic Gate Network section to mirror Figure 4.
+-->
+
 Software development can be understood as two connected feedback loops. In the inner loop, implementation produces candidate changes and verification either returns them for rework or approves them for release. In the outer loop, assurance evaluates each release in use, drawing on operational evidence and customer interaction, and its findings inform revisions that begin the next implementation cycle.
 
 Automating this cycle in the form of a software factory has been a long-standing ambition, but one only unevenly realized in practice. In highly specialized cases, such as model-driven or formal-specification-driven development, parts of implementation have been automated. Across the broader range of software development, however, verification has proved most amenable to standardization and mechanization. The verification system integrates candidate changes, evaluates them, and either returns them for rework or advances them to release through activities such as builds, tests, static checks, and release processes. Automation has therefore concentrated in verification, making it the software factory's traditional center of gravity.
@@ -38,7 +47,9 @@ This basic merge-and-release structure is commonly mechanized through CI/CD, sup
 
 ### The Gate as a Fundamental Decision Unit
 
-A gate is the decision point that evaluates a development change and determines whether it may proceed. A development change enters as the gate's candidate, and the gate returns a pass-or-fail verdict with the findings that justify it. A passing change moves toward the next gate with its supporting evidence; a failing change returns to its owners with findings that explain what must be addressed.
+A gate is where the inner loop of Figure 1 does its work, evaluating a development change and determining whether it may proceed. Seen up close, that single loop resolves into two: a **development loop** that carries the product forward as the gate evaluates it, and a **verification loop** that improves the gate's own checks from what those evaluations reveal. The rest of this section builds the gate up from these two loops, which recur at larger scale across the gate network and through the agentic transition that follows.
+
+The development loop is the more familiar of the two. A development change enters as the gate's candidate, and the gate returns a pass-or-fail verdict with the findings that justify it. A passing change moves toward the next gate with its supporting evidence, while a failing change returns to its owners with findings that explain what must be addressed.
 
 Reaching that verdict is a four-step sequence:
 
@@ -67,7 +78,7 @@ A verification change cannot simply be applied, because it alters how every futu
 
 4. **Improve.** That finding prompts the next test change, which re-enters the sequence at merge.
 
-Test-infrastructure changes to data, tooling, environments, or pipelines follow the same path. Together these two sequences form the gate's two loops: the development loop improves the product, while the verification loop learns from it to improve the gate, without letting an unproven change silently redefine how candidates are judged.
+Test-infrastructure changes to data, tooling, environments, or pipelines follow the same path. This is the verification loop introduced above: the development loop improves the product, while the verification loop improves the gate that judges it, without letting an unproven change silently redefine how candidates are judged.
 
 <img src="img/two-loop-gate.png" alt="A gate evaluating a development change through checks, an issue matrix, and a final decision, with a second loop for verification changes" width="650">
 
@@ -87,11 +98,13 @@ A merge gate tends toward a narrow scope, fast checks, local context, and team o
 
 ### Verification as a Gate Network
 
-One merge gate and one release gate can verify a simple product. As the product grows into interacting components, built across multiple repositories and teams, no single gate can establish that every component is sound and that their combinations work together. Verification instead spreads across many gates, evaluating candidates at the change, component, subsystem, and complete-product levels. These gates and the flows between them form a **gate network**.
+One merge gate and one release gate can verify a simple product. As the product grows into interacting components, built across multiple repositories and teams, no single gate can establish that every component is sound and that their combinations work together. Verification instead spreads across many gates, evaluating candidates at the change, component, subsystem, and complete-product levels. These gates and the flows between them form a **gate network** — the inner loop of Figure 1 at the scale of a whole product. Both of a gate's loops scale with it: development changes travel through many gates toward release, and the verification loop now operates across gates, since a weakness found at one may be best resolved by strengthening another.
 
-The flows are of two kinds. Forward paths carry passing candidates and their evidence toward release. Return paths carry findings back to whoever can resolve them. Both widen as candidates climb the network: a finding at a change may be settled by one developer, while a finding at the product level may require coordination across several teams, and verification findings branch off to the owners of the affected tests or infrastructure. Each return path must reach actors able to act on it.
+Across many gates, these loops are closed by a complex set of forward and return paths. Forward paths carry passing candidates and their evidence from one gate to the next, so the development loop at any gate now depends on the verdicts reached below it. Return paths carry findings back to whoever can resolve them, and here the two loops diverge: a development finding may return to a single developer at a change, or fan out across several teams at the product level, while a verification finding leaves the development path entirely and routes to the owners of the affected tests or infrastructure. The deeper the network, the longer these paths and the more loops each change participates in, so a central requirement is simply that every return path reaches actors able to act on it.
 
-The network's central design question is where each verification responsibility should sit. Placing it at a later gate buys broader context and authority but makes failures slower and costlier to correct; placing it earlier shortens the feedback loop but only works once that gate has the scope, information, tooling, expertise, and ownership to carry it. **Left-shifting** is the ongoing adjustment of this balance: a responsibility moves earlier once it can be met there reliably and economically, and it must bring its context, criteria, authority, and ownership with it.
+Designing a network comes down to two questions. The first is the **distribution of responsibility**: which gates should exist and what each should be accountable for establishing. Placing a responsibility at a later gate buys broader context and authority but makes failures slower and costlier to correct; placing it earlier shortens the feedback loop but only works once that gate has the scope, information, tooling, expertise, and ownership to carry it. **Left-shifting** is the ongoing adjustment of this balance: a responsibility moves earlier once it can be met there reliably and economically, and it must bring its context, criteria, authority, and ownership with it.
+
+The second is each gate's **participation in the network**: which other gates it connects to and what information passes between them. A gate depends on the evidence reaching it along its forward paths and on the findings it emits along its return paths, so its decisions are only as good as what its neighbors supply and what it passes on in turn. Deciding which gates share evidence, findings, and context is therefore as much a part of the design as deciding what each gate is responsible for.
 
 <img src="img/complex-sw-factory.png" alt="A gate network with component, subsystem, and product release gates" width="650">
 
