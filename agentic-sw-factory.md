@@ -9,29 +9,21 @@ TODO (alignment pass):
 - [ ] #6 Minor: generic H1 ("Software Factory"); add a figure to the Agentic Gate Network section to mirror Figure 4.
 -->
 
-Software development can be understood as two connected feedback loops. In the inner loop, implementation produces candidate changes and verification either returns them for rework or approves them for release. In the outer loop, assurance evaluates each release in use, drawing on operational evidence and customer interaction, and its findings inform revisions that begin the next implementation cycle.
+Software development can be understood as two connected feedback loops. The inner loop turns revisions into candidate changes, then verifies those changes and either returns them for rework or approves them for release. The outer loop evaluates each release in use, drawing on operational evidence and customer interaction to inform the next round of revision.
 
-Automating this cycle in the form of a software factory has been a long-standing ambition, but one only unevenly realized in practice. In highly specialized cases, such as model-driven or formal-specification-driven development, parts of implementation have been automated. Across the broader range of software development, however, verification has proved most amenable to standardization and mechanization. The verification system integrates candidate changes, evaluates them, and either returns them for rework or advances them to release through activities such as builds, tests, static checks, and release processes. Automation has therefore concentrated in verification, making it the software factory's traditional center of gravity.
+The ambition of the software factory is to automate this cycle, but progress has been uneven. Specialized approaches such as model-driven or formal-specification-driven development have automated parts of implementation, while verification has proved far more amenable to automation across software development as a whole. Builds, tests, static checks, integration, and release processes can all be standardized and mechanized. As a result, automation has accumulated around verification, making it the traditional center of gravity of the software factory.
 
 <img src="img/sw-dev-cycle.png" alt="The software development cycle, comprising an inner implementation and verification loop and an outer assurance loop" width="650">
 
 *Figure 1: The inner implementation and verification loop and the outer assurance loop of the software development cycle.*
 
-This classical software factory, built by standardizing and mechanizing the verification system, is now being disrupted by agentic AI. Agentic systems can automate activities without necessarily requiring them first to be reduced to fixed, mechanically executable procedures. Automation can therefore extend into the more open-ended work of revision, implementation, and assurance. This possibility has generated considerable debate and confusion about where agents should be introduced and how they should reshape the software factory.
+Agentic AI changes where that automation can reach. Unlike classical automation, it does not always require work to be reduced to a fixed, mechanically executable procedure. It can therefore take on more open-ended activities across revision, implementation, and assurance: from specification and architecture, through coding, to operational analysis and customer-feedback synthesis.
 
-In practice, agentic AI is creating potential new centers of factory-ization that challenge verification's traditional primacy. Implementation emerged first, progressing from AI-assisted code completion to fully fledged coding agents. Similar efforts are now taking shape in revision (specification, design, and architecture) and assurance (operational monitoring, incident analysis, and customer-feedback synthesis). Establishing a new center in any one of these activities increases the volume and pace of work flowing into the rest of the cycle, placing pressure on steps that have not developed at the same rate. Further, disrupting every step in the cycle simultaneously is rarely practical, especially while the cycle continues to deliver software to customers. Organizations must therefore decide where to establish new centers, how to sequence their development, and how the rest of the cycle should adapt. This creates a complex decision calculus.
+Each of these activities could become a new center of the factory. Implementation moved first, progressing from code completion to coding agents, but accelerating one part of the cycle increases the volume and pace of work flowing into the others. Those parts may not be ready to absorb it, and transforming the entire cycle at once is rarely practical while it continues to deliver software. Organizations must choose where to introduce agents, in what sequence, and how to adapt the rest of the cycle around them.
 
-This article examines the case for preserving the primacy of verification during the transition to an agentic software factory. In its favor is the traditional momentum of mature, verification-centric factories: organization, controls, responsibilities, capabilities, and investments have already accumulated around verification, providing an established center from which agentic automation can spread outward. Against it, an existing center of gravity is not necessarily the best center of activity. Verification can be far removed from the customer-centered work of assurance, where the value and performance of software are observed in use, and preserving its primacy may constrain opportunities elsewhere in the cycle. We therefore examine the advantages and disadvantages of keeping verification at the center of the agentic software factory.
+This article examines one response: preserving verification as the center of gravity during the transition to an agentic software factory. The case for doing so begins with the organization, controls, responsibilities, capabilities, and investments already built around verification. Together they provide an established base from which agentic automation can spread. The existing center, however, is not necessarily the best one. Verification is removed from the customer-centered work of assurance, where software's value and performance are observed in use, and preserving its primacy may constrain opportunities elsewhere. The sections that follow consider both the advantages and the limits of keeping verification at the center.
 
-## The Verification-Centric Software Factory
-
-### Capacity for Change
-
-Software changes, embodied in code and related artifacts, move through the development cycle toward release. Every cycle is designed, explicitly or implicitly, around a finite capacity to absorb these changes while keeping decisions reliable and feedback actionable. This capacity applies both to the size and complexity of an individual change and to the changes accumulated across the cycle.
-
-Business plays a central role in setting the capacity the cycle is expected to support. Product strategy, delivery commitments, release cadence, investment, regulation, and risk appetite determine the required rate and scale of change and the cost the organization is prepared to bear. Change and project management translate these expectations into work decomposition, sequencing, ownership, and coordination, while engineering embeds them in architecture, team structures, tooling, and responsibilities.
-
-Together, these choices size the cycle as a whole. Revision must frame coherent work, implementation must produce and rework it, verification must evaluate it, and assurance must relate observed outcomes back to their causes. The cycle's capacity is ultimately constrained by the stage least able to accommodate the demand placed on it; when that capacity is exceeded, feedback becomes slower, less reliable, or harder to act on.
+## The Classical Verification-Centric Software Factory
 
 ### From Change to Release
 
@@ -39,11 +31,19 @@ Consider software developed through code changes in a single shared repository. 
 
 Each of these check-and-decide points can be seen as a **gate**. The **merge gate** evaluates an individual change, while the **release gate** evaluates an assembled set of changes. The item evaluated by a gate is its **candidate**: a proposed change at the merge gate and an assembled release at the release gate.
 
-This basic merge-and-release structure is commonly mechanized through CI/CD, supported by the shared practices and capabilities associated with DevOps and platform engineering.
+This set of merge and release gates, commonly realized through CI/CD and supported by the practices and capabilities of DevOps and platform engineering, is the defining signature of the classical verification-centric software factory.
 
 <img src="img/simple-sw-factory.png" alt="Merge and release gates operating over different information contexts" width="650">
 
 *Figure 2: Merge and release gates, feedback paths, and the information context available to each gate.*
+
+### Capacity for Change
+
+The classical verification-centric software factory is built to support a target throughput. That target reflects business needs: product strategy, delivery commitments, release cadence, investment, regulation, and risk appetite determine how much change must move toward release, how quickly, and at what cost.
+
+Once embodied in the factory's gates, this throughput shapes the rest of the development cycle. Revision must frame work at a rate implementation can deliver, implementation must produce changes at a rate verification can evaluate, and assurance must absorb releases and return useful findings. No part of the cycle can sustainably exceed the limits of the verification factory without creating queues, delaying feedback, or weakening decisions.
+
+Traditionally, verification has not necessarily been the binding constraint. Its mechanized builds, tests, checks, and release processes typically operate at a higher throughput than the more human-dependent work of revision, implementation, and assurance. The factory therefore sets an upper limit on the cycle without usually determining its actual pace.
 
 ### The Gate as a Fundamental Decision Unit
 
