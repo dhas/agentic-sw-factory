@@ -1,0 +1,10 @@
+# Python / uv runtime (reproduced by `uv sync`)
+.venv/
+__pycache__/
+*.pyc
+
+# Node install (NOT needed to render — fonts are vendored in fonts/).
+# Only required if you rebuild excalidraw-render-bundle.js.
+node_modules/
+
+# Playwright browser cache lives outside the repo; never commit it.
