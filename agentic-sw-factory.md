@@ -25,7 +25,7 @@ This article examines one response: preserving verification as the center of gra
 
 ## The Classical Verification-Centric Software Factory
 
-### From Change to Release
+### Verification From Change to Release
 
 Consider software developed through code changes in a single shared repository. Before a proposed change enters the main branch, it is examined for blocking findings and either returned for rework with feedback or allowed to proceed. Selected sets of merged changes are examined again before release and are likewise either returned for rework or released.
 
@@ -37,25 +37,15 @@ This set of merge and release gates, commonly realized through CI/CD and support
 
 *Figure 2: Merge and release gates, feedback paths, and the information context available to each gate.*
 
-### Verification as the Throughput Ceiling
-
-The classical verification-centric software factory is built to support a target throughput. That target reflects business needs such as delivery commitments, release cadence, and risk appetite, which determine how much change must move toward release, how quickly, and at what cost.
-
-Once embodied in the factory's gates, this throughput shapes the rest of the development cycle. Revision must frame work at a rate implementation can deliver, implementation must produce changes at a rate verification can evaluate, and assurance must absorb releases and return useful findings. No part of the cycle can sustainably exceed the limits of the verification factory without creating queues, delaying feedback, or weakening decisions.
-
-Traditionally, verification has not necessarily been the binding constraint. Its mechanized builds, tests, checks, and release processes typically operate at a higher throughput than the more human-dependent work of revision, implementation, and assurance. The factory therefore sets an upper limit on the cycle without usually determining its actual pace.
-
 ### The Gate as the Fundamental Verification Unit
 
 <!--
 Terminology note (examination forms): the open-ended vs. bounded distinction used below does not map cleanly onto standard V&V taxonomy. SWEBOK/ISTQB split verification on execution (static vs. dynamic) and, secondarily, on who performs it (manual vs. automated). The axis here is the boundedness/codifiability of the examination, which runs orthogonal to static/dynamic (static analysis is automated yet static) and avoids "manual," which agentic review breaks. There appears to be a genuine gap in standard terminology; "open-ended examination" and "bounded examination" are chosen to fill it.
 -->
 
-A verification factory is realized gate by gate. Each gate accepts a candidate, examines it, and decides whether it may proceed. The reliability and pace of these decisions shape the factory's throughput, making the gate its fundamental verification unit.
+Verification is realized gate by gate. Each gate accepts a candidate and decides whether it may proceed, and the reliability of these decisions is what the factory ultimately rests on, making the gate its fundamental verification unit.
 
-Seen up close, the inner loop of Figure 1 resolves into two connected loops. The development loop examines changes and moves the product toward release. The verification loop improves the checks used to examine those changes, maintaining the reliability of the gate as the product and its risks evolve.
-
-The development loop begins when a development change enters as the gate's candidate. The gate returns a pass-or-fail verdict together with the findings that justify it. A passing change proceeds with its supporting evidence, while a failing change returns to its owners with findings that explain what must be addressed.
+A development change enters as the gate's candidate, and the gate returns a pass-or-fail verdict together with the findings that justify it. A passing change proceeds with its supporting evidence, while a failing change returns to its owners with findings that explain what must be addressed.
 
 At the heart of every gate is examination: the work of looking at a candidate closely enough to surface what is wrong with it. Everything else a gate does is downstream of examination. Reaching a verdict is a three-step sequence that begins with examination and then acts on what it surfaces:
 
@@ -70,25 +60,25 @@ At the heart of every gate is examination: the work of looking at a candidate cl
 | Development change | A finding in the change must be resolved before it proceeds | A finding in the change is recorded but does not prevent it from proceeding |
 | Verification system | A finding in verification prevents a reliable decision or leaves the change insufficiently verified | A finding in verification is recorded, but sufficient verification remains possible |
 
-A verification finding points to a problem in how the gate judges changes rather than in any one change: a missing test, a check that misses defects or raises false failures, or unreliable test infrastructure. Resolving it requires changing the gate itself, through a verification change to a test or to the test infrastructure that tests depend on.
-
-A verification change cannot simply be applied because it alters how every future candidate is judged. It must earn its place in the gate through its own four-step sequence:
+A verification finding points to a weakness in the gate rather than in any one change — a missing test, a check that misses defects or raises false failures, or unreliable infrastructure — so resolving it means changing the gate itself. Because such a change alters how every future candidate is judged, it cannot simply be applied; it must earn its place through its own four-step sequence:
 
 1. Merge. A test change, proposed from a test plan or prompted by a verification finding, passes through its own review and merge process before it is adopted.
 
 2. Use. Once merged, the test runs as a bounded examination and contributes findings to the gate's decisions.
 
-3. Learn. Its behavior is observed as real candidates pass through. A test that misses defects, raises false failures, or proves unreliable produces a verification finding of its own.
+3. Learn. Its behavior is observed as real candidates pass through, and any test that proves ineffective or unreliable produces a verification finding of its own.
 
 4. Improve. That finding prompts the next test change, which re-enters the sequence at merge.
 
-Test-infrastructure changes to data, tooling, environments, or pipelines follow the same path. The development loop can therefore improve the product while the verification loop improves the gate, without allowing an unproven change to redefine how future candidates are judged.
+Test-infrastructure changes to data, tooling, environments, or pipelines follow the same path.
+
+A gate therefore runs two loops of its own, but they divide the work differently from the two loops of the software development cycle (Figure 1). Those two loops both improve the product: the inner loop builds and verifies it, the outer loop learns from it in use. A gate's two loops instead split between the product and the gate. Its *development loop* carries candidate changes to a verdict, moving the product toward release. Its *verification loop* turns verification findings into stronger tests and infrastructure, improving the gate itself so it stays sound as the product and its risks evolve. Keeping the two separate is what lets the gate improve the product and improve itself at once, without allowing an unproven change to redefine how future candidates are judged.
 
 <img src="img/two-loop-gate.png" alt="A gate evaluating a development change through examination, a finding matrix, and routing, with a second loop for verification changes" width="650">
 
 *Figure 3: A development change is examined, classified, and routed. Development findings return it for rework; verification findings drive a second loop that merges, uses, evaluates, and improves tests and test infrastructure.*
 
-The two loops describe how a gate operates. Four design concerns determine the confidence, cost, and speed of its decisions:
+The two loops describe how a gate operates, but not how it is configured. Four concerns set that, determining the confidence, cost, and speed of a gate's decisions:
 
 1. Scope. What the gate is accountable for establishing before a candidate may proceed, and therefore which examinations it runs.
 
@@ -98,9 +88,9 @@ The two loops describe how a gate operates. Four design concerns determine the c
 
 4. Ownership. Who maintains the gate and stands behind its decisions.
 
-A merge gate tends toward a narrow scope, fast checks, local context, and team ownership, while a release gate assumes a broader scope, heavier checks, wider context, and cross-functional ownership. The same concerns, weighted differently, also shape how gates relate once there is more than one.
+These four concerns are the dials of a gate, and setting them differently produces different gates. A merge gate tends toward a narrow scope, fast examinations, local context, and team ownership, while a release gate assumes a broader scope, heavier examinations, wider context, and cross-functional ownership. The same dials determine how gates relate once there is more than one, which is where they are considered next.
 
-### Verification as a Gate Network
+### Verification at Scale Using a Gate Network
 
 One merge gate and one release gate may be enough to verify a simple product. As the product expands across interacting components, repositories, and teams, however, verification must establish both that each component is sound and that the combinations work together. No single gate has the context to do all of this, so verification spreads across gates at the change, component, subsystem, and complete-product levels. Together, these gates and the flows between them form a gate network, extending the inner loop of Figure 1 to the scale of the whole product. The two loops continue across this network: development changes pass through successive gates toward release, while verification findings may reveal a weakness best resolved by strengthening a different gate.
 
@@ -114,7 +104,15 @@ Responsibility must be considered alongside each gate's participation in the net
 
 *Figure 4: A gate network with merge gates, hierarchical release gates, and feedback paths.*
 
-CI/CD, DevOps, and platform engineering have made such networks practical at scale by automating their checks and flows, aligning ownership around fast feedback, and supplying reusable platform capabilities. The tooling, infrastructure, and working practices accumulated around these networks help explain why verification sits at the center of the software factory, while also providing an installed base from which agentic automation can begin. The question is how well that base holds up under AI and where it must be redesigned.
+CI/CD, DevOps, and platform engineering have made such networks practical at scale by automating their checks and flows, aligning ownership around fast feedback, and supplying reusable platform capabilities. The tooling, infrastructure, and working practices accumulated around these networks help explain why verification sits at the center of the software factory, while also providing an installed base from which agentic automation can begin.
+
+### Verification as the Throughput Ceiling
+
+Built up gate by gate and composed into a network, the verification factory is sized to support a target throughput. That target reflects business needs such as delivery commitments, release cadence, and risk appetite, which determine how much change must move toward release, how quickly, and at what cost.
+
+Embodied in the factory's gates, this throughput shapes the rest of the development cycle. Revision must frame work at a rate implementation can deliver, implementation must produce changes at a rate verification can evaluate, and assurance must absorb releases and return useful findings. No part of the cycle can sustainably exceed the limits of the verification factory without creating queues, delaying feedback, or weakening decisions.
+
+Traditionally, verification has not necessarily been the binding constraint. Its automated builds, tests, checks, and release processes typically operate at a higher throughput than the more human-dependent work of revision, implementation, and assurance. The factory therefore sets an upper limit on the cycle without usually determining its actual pace. The question is how well this base, and the ceiling it sets, holds up under AI and where it must be redesigned.
 
 ## Transitioning from a Classical to an Agentic Software Factory
 
