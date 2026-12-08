@@ -27,9 +27,9 @@ This article examines one response: preserving verification as the center of gra
 
 ### From Change to Release
 
-Consider software developed through code changes in a single shared repository. Before a proposed change enters the main branch, it is checked for blocking issues and either returned for rework with feedback or allowed to proceed. Selected sets of merged changes are checked again before release and are likewise either returned for rework or released.
+Consider software developed through code changes in a single shared repository. Before a proposed change enters the main branch, it is examined for blocking findings and either returned for rework with feedback or allowed to proceed. Selected sets of merged changes are examined again before release and are likewise either returned for rework or released.
 
-Each of these check-and-decide points can be seen as a gate. The merge gate evaluates an individual change, while the release gate evaluates an assembled set of changes. The item evaluated by a gate is its candidate: a proposed change at the merge gate and an assembled release at the release gate.
+Each of these examine-and-decide points can be seen as a gate. The merge gate evaluates an individual change, while the release gate evaluates an assembled set of changes. The item evaluated by a gate is its candidate: a proposed change at the merge gate and an assembled release at the release gate.
 
 This set of merge and release gates, commonly realized through CI/CD and supported by the practices and capabilities of DevOps and platform engineering, is the defining signature of the classical verification-centric software factory.
 
@@ -39,7 +39,7 @@ This set of merge and release gates, commonly realized through CI/CD and support
 
 ### Verification as the Throughput Ceiling
 
-The classical verification-centric software factory is built to support a target throughput. That target reflects business needs: product strategy, delivery commitments, release cadence, investment, regulation, and risk appetite determine how much change must move toward release, how quickly, and at what cost.
+The classical verification-centric software factory is built to support a target throughput. That target reflects business needs such as delivery commitments, release cadence, and risk appetite, which determine how much change must move toward release, how quickly, and at what cost.
 
 Once embodied in the factory's gates, this throughput shapes the rest of the development cycle. Revision must frame work at a rate implementation can deliver, implementation must produce changes at a rate verification can evaluate, and assurance must absorb releases and return useful findings. No part of the cycle can sustainably exceed the limits of the verification factory without creating queues, delaying feedback, or weakening decisions.
 
@@ -47,21 +47,23 @@ Traditionally, verification has not necessarily been the binding constraint. Its
 
 ### The Gate as the Fundamental Verification Unit
 
-A verification factory is realized gate by gate. Each gate accepts a candidate, evaluates it, and decides whether it may proceed. The reliability and pace of these decisions shape the factory's throughput, making the gate its fundamental verification unit.
+<!--
+Terminology note (examination forms): the open-ended vs. bounded distinction used below does not map cleanly onto standard V&V taxonomy. SWEBOK/ISTQB split verification on execution (static vs. dynamic) and, secondarily, on who performs it (manual vs. automated). The axis here is the boundedness/codifiability of the examination, which runs orthogonal to static/dynamic (static analysis is automated yet static) and avoids "manual," which agentic review breaks. There appears to be a genuine gap in standard terminology; "open-ended examination" and "bounded examination" are chosen to fill it.
+-->
 
-Seen up close, the inner loop of Figure 1 resolves into two connected loops. The development loop evaluates changes and moves the product toward release. The verification loop improves the checks used to evaluate those changes, maintaining the reliability of the gate as the product and its risks evolve.
+A verification factory is realized gate by gate. Each gate accepts a candidate, examines it, and decides whether it may proceed. The reliability and pace of these decisions shape the factory's throughput, making the gate its fundamental verification unit.
+
+Seen up close, the inner loop of Figure 1 resolves into two connected loops. The development loop examines changes and moves the product toward release. The verification loop improves the checks used to examine those changes, maintaining the reliability of the gate as the product and its risks evolve.
 
 The development loop begins when a development change enters as the gate's candidate. The gate returns a pass-or-fail verdict together with the findings that justify it. A passing change proceeds with its supporting evidence, while a failing change returns to its owners with findings that explain what must be addressed.
 
-Reaching that verdict is a four-step sequence:
+At the heart of every gate is examination: the work of looking at a candidate closely enough to surface what is wrong with it. Everything else a gate does is downstream of examination. Reaching a verdict is a three-step sequence that begins with examination and then acts on what it surfaces:
 
-1. Check. Manual and mechanical checks examine the candidate and produce evidence. Manual checks apply judgement to intent, functionality, maintainability, and qualities that are difficult to encode. Mechanical checks provide consistent, repeatable evidence through builds, static analysis, policy rules, and automated tests.
+1. Examine. Examination takes two complementary forms, distinguished by how tightly the procedure can be specified in advance. An *open-ended examination* is loosely bounded: it applies judgement to intent, functionality, maintainability, and other qualities that are difficult to specify ahead of time, following the evidence wherever it leads, and is the traditional domain of human review. A *bounded examination* is strictly specified: it reduces to a fixed, repeatable procedure — a build, a static-analysis rule, a policy check, an automated test — and for that reason can be executed automatically and identically on every candidate. The two are complementary, with bounded examination giving consistent, reproducible coverage of what can be codified while open-ended examination reaches the qualities that resist codification. Both produce findings: the concrete problems each form of examination surfaces.
 
-2. Classify. The evidence becomes a set of findings, each placed in the matrix below. One dimension asks whether the finding lies in the development change or in the verification system used to judge it; the other asks whether it is blocking.
+2. Classify. Each finding is placed in the matrix below along two independent axes. The first is a *severity* judgement: applying the gate's decision criteria and risk tolerance to ask whether the finding is blocking. The second is an *attribution* judgement: asking whether the finding lies in the development change or in the verification system used to judge it. The severity axis determines the verdict — any blocking finding fails the candidate, and otherwise it passes — while the attribution axis determines where the finding must go next.
 
-3. Decide. The gate applies its decision criteria and risk tolerance to the matrix. Any blocking finding fails the candidate; otherwise it passes.
-
-4. Route. Development findings return to the implementation owners for rework. Verification findings enter the improvement loop for the gate itself.
+3. Route. Each finding is sent to whoever can act on it. Development findings return to the implementation owners for rework; verification findings enter the improvement loop for the gate itself. The routing is only as good as the finding that lands, which must carry enough context for its recipient to respond.
 
 | Finding location | Blocking | Non-blocking |
 |---|---|---|
@@ -74,7 +76,7 @@ A verification change cannot simply be applied because it alters how every futur
 
 1. Merge. A test change, proposed from a test plan or prompted by a verification finding, passes through its own review and merge process before it is adopted.
 
-2. Use. Once merged, the test runs as a mechanical check and contributes evidence to the gate's decisions.
+2. Use. Once merged, the test runs as a bounded examination and contributes findings to the gate's decisions.
 
 3. Learn. Its behavior is observed as real candidates pass through. A test that misses defects, raises false failures, or proves unreliable produces a verification finding of its own.
 
@@ -82,17 +84,17 @@ A verification change cannot simply be applied because it alters how every futur
 
 Test-infrastructure changes to data, tooling, environments, or pipelines follow the same path. The development loop can therefore improve the product while the verification loop improves the gate, without allowing an unproven change to redefine how future candidates are judged.
 
-<img src="img/two-loop-gate.png" alt="A gate evaluating a development change through checks, a finding matrix, and a final decision, with a second loop for verification changes" width="650">
+<img src="img/two-loop-gate.png" alt="A gate evaluating a development change through examination, a finding matrix, and routing, with a second loop for verification changes" width="650">
 
-*Figure 3: A development change is checked, classified, decided, and routed. Development findings return it for rework; verification findings drive a second loop that merges, uses, evaluates, and improves tests and test infrastructure.*
+*Figure 3: A development change is examined, classified, and routed. Development findings return it for rework; verification findings drive a second loop that merges, uses, evaluates, and improves tests and test infrastructure.*
 
 The two loops describe how a gate operates. Four design concerns determine the confidence, cost, and speed of its decisions:
 
-1. Scope. What the gate is accountable for establishing before a candidate may proceed, and therefore which checks it runs.
+1. Scope. What the gate is accountable for establishing before a candidate may proceed, and therefore which examinations it runs.
 
-2. Information context. The information the gate may reason over when interpreting the evidence.
+2. Information context. The information the gate may reason over when interpreting its findings.
 
-3. Decision criteria and risk tolerance. The rules that turn evidence into findings and a verdict, and the residual risk the gate will accept.
+3. Decision criteria and risk tolerance. The rules that classify findings as blocking or non-blocking and so determine the verdict, and the residual risk the gate will accept.
 
 4. Ownership. Who maintains the gate and stands behind its decisions.
 
@@ -104,7 +106,7 @@ One merge gate and one release gate may be enough to verify a simple product. As
 
 Closing these loops across many gates requires a corresponding set of forward and return paths. Along the forward paths, passing candidates carry their evidence from one gate to the next, making each gate dependent on verdicts reached earlier in the network. The return paths carry findings to whoever can resolve them, but their destinations vary with the finding: a development finding may return to one developer or fan out across several teams, whereas a verification finding leaves the development path and goes to the owners of the affected tests or infrastructure. As the network deepens, these paths grow longer and each change participates in more loops, making it essential that every return path reaches actors able to respond.
 
-The design of a gate network begins with the distribution of responsibility: which gates should exist and what each should be accountable for establishing. Assigning a responsibility to a later gate provides broader context and authority, but makes failures slower and costlier to correct. Moving it earlier shortens the feedback loop, provided that the receiving gate has the scope, information, tooling, expertise, and ownership to carry it. Left-shifting is the continuing adjustment of this balance, moving a responsibility earlier once it can be met there reliably and economically, together with the context, criteria, authority, and ownership it requires.
+The design of a gate network begins with the distribution of responsibility: which gates should exist and what each should be accountable for establishing. Assigning a responsibility to a later gate provides broader context and authority, but makes failures slower and costlier to correct. Moving it earlier shortens the feedback loop, provided that the receiving gate has the scope, information, tooling, expertise, and ownership to carry it. Left-shifting is an example of an adjustment of this balance, moving a responsibility earlier once it can be met there reliably and economically, together with the context, criteria, authority, and ownership it requires.
 
 Responsibility must be considered alongside each gate's participation in the network: which other gates it connects to and what information passes between them. Because a gate depends on the evidence arriving along its forward paths and on the findings carried back along its return paths, its decisions are only as good as what its neighbors supply and what it passes on in turn. Network design must therefore establish not only what each gate is responsible for, but also which gates share evidence, findings, and context.
 
@@ -128,7 +130,7 @@ Verification also addresses a shortcoming of generative AI directly. LLMs produc
 
 Since the classical verification factory is built gate by gate, its agentic transition can begin at the same unit. A classical gate can be incrementally agentified through a compact set of agent commands, each taking on a bounded part of its existing work while leaving the gate's scope, criteria, and ownership intact:
 
-1. `/review` applies judgement to a candidate's intent, functionality, maintainability, and other qualities that are difficult to reduce to mechanical checks.
+1. `/review` performs open-ended examination, applying judgement to a candidate's intent, functionality, maintainability, and other qualities that resist a bounded procedure.
 
 2. `/run-test` exercises the candidate and makes dynamic decisions during test execution, including which tests to run, how to prioritize and sequence them, and where to investigate further. It can also interact with behavior directly when fixed scripts are insufficient, as in some forms of UI testing.
 
